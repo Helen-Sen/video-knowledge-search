@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Поиск учебных видео</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Поиск учебных видео</h1>
+    </header>
+
+    <main>
+      <section class="search-panel">
+        <div class="search-row">
+          <input
+            type="text"
+            id="query"
+            placeholder="Опишите тему или задайте вопрос…"
+            autocomplete="off"
+          />
+          <button id="search-btn">Найти</button>
+        </div>
+
+        <div class="filters-row">
+          <div class="filter-group">
+            <label for="grade-filter">Класс</label>
+            <select id="grade-filter">
+              <option value="">Все</option>
+              <option value="null">Общее</option>
+              <option value="1">1 класс</option>
+              <option value="2">2 класс</option>
+              <option value="3">3 класс</option>
+              <option value="4">4 класс</option>
+              <option value="5">5 класс</option>
+              <option value="6">6 класс</option>
+              <option value="7">7 класс</option>
+              <option value="8">8 класс</option>
+              <option value="9">9 класс</option>
+              <option value="10">10 класс</option>
+              <option value="11">11 класс</option>
+              <option value="12">12 класс</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="subject-filter">Предмет</label>
+            <select id="subject-filter">
+              <option value="">Все</option>
+              <option value="programming">Программирование</option>
+              <option value="electronics">Электроника</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="language-filter">Язык</label>
+            <select id="language-filter">
+              <option value="">Все</option>
+              <option value="russian">Русский</option>
+              <option value="ukrainian">Украинский</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="results-section" class="results-section hidden">
+        <div id="results-meta" class="results-meta"></div>
+        <div id="results" class="results-grid"></div>
+      </section>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p>Ничего не найдено. Попробуйте изменить запрос или убрать фильтры.</p>
+      </div>
+
+      <div id="error-state" class="error-state hidden">
+        <p id="error-message"></p>
+      </div>
+
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Ищем…</p>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
