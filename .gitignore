@@ -1,8 +1,10 @@
 # Dependencies
 node_modules/
+mcp-server/node_modules/
 
 # Build output
 dist/
+mcp-server/dist/
 
 # Environment variables (contain secrets)
 .env
@@ -25,3 +27,9 @@ Thumbs.db
 # Claude Code
 .claude/
 CONTEXT.md
+
+# Coverage
+mcp-server/coverage/
+
+# Secrets
+.cursor/mcp.json

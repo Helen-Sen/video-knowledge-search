@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "youtube-search": {
+      "command": "node",
+      "args": ["./mcp-server/dist/index.js"],
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "postgres",
+        "DB_USER": "postgres",
+        "DB_PASSWORD": "your-postgres-password",
+        "SUPABASE_URL": "http://localhost:8000",
+        "SUPABASE_ANON_KEY": "your-anon-key"
+      }
+    }
+  }
+}

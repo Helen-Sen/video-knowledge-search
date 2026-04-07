@@ -22,11 +22,18 @@ Semantic search UI over a YouTube video analysis database. Stack: Vite + vanilla
 
 ### Connecting to the database
 
-`psql` is NOT installed on the host. Always use `docker exec`:
+`psql` is NOT installed on the host. Always use `docker exec`.
+
+**Two users with different ownership:**
+- `postgres` — superuser, owns functions and schema DDL
+- `supabase_admin` — owns all tables (including `video.youtube_video_analysis`); use for `ALTER TABLE`, `DROP TABLE`, `GRANT` on tables
 
 ```bash
-# Run a migration file
+# Run a migration file (most DDL — use postgres)
 docker exec -i supabase-db psql -U postgres -d postgres -f - < supabase/migrations/<file>.sql
+
+# Table ownership operations — use supabase_admin
+docker exec supabase-db psql -U supabase_admin -d postgres -c "ALTER TABLE ..."
 
 # One-off query
 docker exec supabase-db psql -U postgres -d postgres -c "SELECT ..."
@@ -51,7 +58,7 @@ The `OPENAI_API_KEY` secret must be set this way before the `search` function wi
 
 ## Database
 
-### Key table: `youtube_video_analysis`
+### Key table: `video.youtube_video_analysis`
 
 | Column | Type | Notes |
 |---|---|---|
@@ -68,7 +75,7 @@ The `OPENAI_API_KEY` secret must be set this way before the `search` function wi
 
 ### SQL function: `match_videos`
 
-Current signature (002_match_videos_language.sql):
+Lives in `public`, queries `video.youtube_video_analysis`. Current signature (003_video_schema.sql):
 
 ```sql
 match_videos(
@@ -95,6 +102,7 @@ Returns: `id, title, url, summary_gen, grade, subject_gen, language_gen, channel
 |---|---|
 | `001_match_videos.sql` | yes |
 | `002_match_videos_language.sql` | yes |
+| `003_video_schema.sql` | yes |
 
 ---
 
@@ -113,8 +121,31 @@ Returns: `id, title, url, summary_gen, grade, subject_gen, language_gen, channel
 - Request body: `{ query, grade?, subject?, grade_null_only?, language?, mode? }`
 - Calls OpenAI `text-embedding-3-small`, then calls `match_videos` via Supabase JS client
 
+## MCP Server
+
+- Source: `mcp-server/` in repo root
+- Entry point: `mcp-server/src/index.ts` → compiled to `mcp-server/dist/index.js`
+- Build: `cd mcp-server && npm run build`
+- Cursor config: `.cursor/mcp.json` (contains DB creds + Supabase keys)
+- Tools: `search_videos`, `search_by_title`, `list_filters`
+- `search_videos` calls the Edge Function (which calls OpenAI); other tools query DB directly via `pg`
+- Env vars needed: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+- **Supavisor username format**: `postgres.your-tenant-id` (not plain `postgres`)
+- Edge Function response shape: `{ results: [...] }` — not a bare array
+
+## Tests & Benchmarks (mcp-server)
+
+- Unit tests: `src/tools/__tests__/` — Vitest, `npm test`, `npm run test:coverage`
+- Coverage scope: `search.ts` + `listFilters.ts` only (100% all metrics)
+- Benchmarks: `src/benchmarks/tools.bench.ts` — tinybench, `npm run bench`
+  - Requires Docker running; connects via Supavisor (`postgres.your-tenant-id`)
+  - Results: `list_filters` ~1 ms avg; `search_videos` ~150–270 ms avg (OpenAI dominates)
+
 ## Current Status
 
 1. ✅ SQL функция `match_videos` с language_filter
 2. ✅ Edge Function `search` — задеплоена, протестирована
 3. ✅ Frontend UI — собран (`npm run build` чистый)
+4. ✅ Схема `video` создана, таблица перенесена из `public`
+5. ✅ MCP-сервер создан, скомпилирован, конфиг для Cursor готов
+6. ✅ Unit-тесты (100% coverage) + performance benchmarks
